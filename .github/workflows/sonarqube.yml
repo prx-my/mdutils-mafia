@@ -1,0 +1,29 @@
+name: SonarQube Cloud
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e . pytest pytest-cov
+      # main keeps its known order-dependent failures (that is what Mafia CI repairs), so a red
+      # test run must not stop the scan; the quality gate is the check that decides.
+      - run: pytest --cov=mdutils --cov-report=xml
+        continue-on-error: true
+      - name: SonarQube Cloud scan
+        uses: SonarSource/sonarqube-scan-action@v9
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
