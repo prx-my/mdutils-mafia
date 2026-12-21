@@ -14,6 +14,9 @@ import os
 
 class TestMarkdownFile(TestCase):
 
+    def setUp(self):
+        self.addCleanup(os.chdir, os.getcwd())
+
     def test_create_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             os.chdir(tmp)
